@@ -1,0 +1,24 @@
+# Сервер PostgreSQL для лабораторної роботи 11.
+# Запуск:          docker compose up -d
+# Скидання даних:  docker compose down -v && docker compose up -d
+# Під час першого запуску сервер виконує скрипти з папки sql/ за алфавітом:
+# створює тестову базу, таблиці і наповнює їх даними.
+services:
+  db:
+    image: postgres:16
+    container_name: javalab11-db
+    # Java на Windows передає серверу часовий пояс за старою назвою "Europe/Kiev", якої немає
+    # в Debian 13 (лише "Europe/Kyiv"), і сервер відхиляє з'єднання. Додаємо стару назву.
+    entrypoint: ["sh", "-c", "ln -sf /usr/share/zoneinfo/Europe/Kyiv /usr/share/zoneinfo/Europe/Kiev && exec docker-entrypoint.sh postgres"]
+    environment:
+      POSTGRES_DB: company
+      POSTGRES_USER: lab11
+      POSTGRES_PASSWORD: lab11
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - company-data:/var/lib/postgresql/data
+
+volumes:
+  company-data:
